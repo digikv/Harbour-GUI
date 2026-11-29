@@ -145,10 +145,28 @@ adb install -r hello.apk
 
 Needs the Android SDK (`ANDROID_HOME`: build-tools, a platform, the NDK), a JDK and Harbour
 built from source (`-setup` builds its libraries for Android with the NDK's clang). Options:
-`-o<app.apk> -name= -id=<package> -icon=<png> -version= -build= -landscape -portrait`,
+`-o<app.apk> -name= -id=<package> -icon=<png> -version= -build=`, `-landscape` / `-portrait`,
+`-fontdp=10` (the smallest font), `-theme=`, `-env=NAME=value`, `-log` (trace to logcat),
 `-keystore= -storepass= -alias= -keypass=` for a release key; the rest goes to hbmk2.
-The program runs as it is (OpenGL ES 3, the system's dark mode); touch input and fitting the
-grid to the phone's screen come next.
+
+On the phone the program runs as it is:
+
+| Touch | Becomes |
+|-------|---------|
+| tap / two quick taps | a click / a double click |
+| hold still (0.5 s) | a right click: context menus |
+| swipe up or down | the mouse wheel, a notch per cell row |
+| move sideways | a drag with the left button (splitters, sliders, windows) |
+| two-finger tap | shows / hides the keyboard |
+| Back | Esc |
+
+The keyboard appears by itself while a field has the focus (HTGet, HTLineEdit, the editors,
+HTAmountEdit, HTDatePicker, HTSearchBox, ...), and Android keeps the field above it.
+The grid follows the screen: the font that fits the program's grid, never under 10 dp, then
+as many cells as fit (landscape: wider than 80 columns). A program laid out for 80 columns is
+best built with `-landscape`. What it prints (OutStd / OutErr, Harbour's runtime errors) goes
+to the system log: `adb logcat -s Harbour`. Chinese, Japanese and Korean text has no font yet
+(Android's NotoSansCJK cannot be read by ImGui's font loader).
 
 ## What is drawn natively
 

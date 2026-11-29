@@ -11,6 +11,12 @@
  *   -icon=<file.png>      the launcher icon, a square PNG (default: Harbour-GUI's)
  *   -version=<1.0>        versionName; -build=<n> versionCode (default 1)
  *   -landscape | -portrait   the orientation (default: follows the device)
+ *   -fontdp=<10>          the smallest font, in dp (the grid follows the screen)
+ *   -theme=<name>         the start theme (HG_THEME), e.g. "Fluent Dark"
+ *   -env=<NAME=value>     an environment variable for the program (more: repeat)
+ *   -log                  Harbour-GUI's trace to logcat (adb logcat -s SDL/APP)
+ *                         (a debug build - the debug key - is debuggable: adb shell run-as
+ *                         <package> cat files/error.log)
  *   -keystore=<file> -storepass=<pw> -alias=<name> -keypass=<pw>   the signing key
  *                         (default: the debug key ~/.android/debug.keystore, made when missing)
  *   -abi=arm64-v8a        the only one so far (phones and tablets of the last years)
@@ -32,6 +38,7 @@
 #define API_TARGET  "35"
 #define TRIPLE      "aarch64-linux-android" + API_MIN
 
+STATIC s_aEnv := {}
 STATIC s_cHbBin, s_cGui, s_cCui, s_cHb, s_cSdk, s_cNdk, s_cBt, s_cJar, s_cJdk, s_cTmpBin
 
 PROCEDURE Main( ... )
@@ -50,7 +57,14 @@ PROCEDURE Main( ... )
         CASE Left( c, 9 ) == "-version=" ; cVer := SubStr( c, 10 )
         CASE Left( c, 7 ) == "-build=" ; cBuild := SubStr( c, 8 )
         CASE c == "-landscape"         ; cOrient := "sensorLandscape"
+            AAdd( s_aEnv, { "SDL_ORIENTATIONS", "LandscapeLeft LandscapeRight" } )
         CASE c == "-portrait"          ; cOrient := "sensorPortrait"
+            AAdd( s_aEnv, { "SDL_ORIENTATIONS", "Portrait PortraitUpsideDown" } )
+        CASE Left( c, 8 ) == "-fontdp=" ; AAdd( s_aEnv, { "HG_FONTDP", SubStr( c, 9 ) } )
+        CASE Left( c, 7 ) == "-theme=" ; AAdd( s_aEnv, { "HG_THEME", SubStr( c, 8 ) } )
+        CASE c == "-log"               ; AAdd( s_aEnv, { "HG_LOG", "logcat" } )
+        CASE Left( c, 5 ) == "-env=" .AND. "=" $ SubStr( c, 6 )
+            AAdd( s_aEnv, { Left( SubStr( c, 6 ), At( "=", SubStr( c, 6 ) ) - 1 ), SubStr( c, 6 + At( "=", SubStr( c, 6 ) ) ) } )
         CASE Left( c, 10 ) == "-keystore=" ; cKs := SubStr( c, 11 )
         CASE Left( c, 11 ) == "-storepass=" ; cKsPass := SubStr( c, 12 )
         CASE Left( c, 7 ) == "-alias=" ; cAlias := SubStr( c, 8 )
@@ -68,7 +82,8 @@ PROCEDURE Main( ... )
     IF ! lSetup .AND. Empty( cIn )
         OutStd( "hbapk: a Harbour-CUI program as an Android app (.apk)" + hb_eol() + ;
                 "  hbrun hbapk.hb <prog.prg | prog.hbp> [-o<app.apk>] [-name=<label>] [-id=<package>] [-icon=<png>]" + hb_eol() + ;
-                "                 [-version=1.0] [-build=1] [-landscape | -portrait] [hbmk2 options]" + hb_eol() + ;
+                "                 [-version=1.0] [-build=1] [-landscape | -portrait] [-fontdp=10] [-theme=<name>]" + hb_eol() + ;
+                "                 [-env=NAME=value] [-log] [hbmk2 options]" + hb_eol() + ;
                 "  hbrun hbapk.hb -setup     Harbour and Harbour-CUI for Android, once" + hb_eol() )
         ErrorLevel( 1 )
         RETURN
@@ -294,7 +309,7 @@ STATIC PROCEDURE Package( cWork, cSo, cId, cLabel, cIcon, cVer, cBuild, cOrient,
         ENDIF
     ENDIF
 
-    hb_MemoWrit( cWork + "AndroidManifest.xml", Manifest( cId, cLabel, cVer, cBuild, cOrient, ! Empty( cFlat ) ) )
+    hb_MemoWrit( cWork + "AndroidManifest.xml", Manifest( cId, cLabel, cVer, cBuild, cOrient, ! Empty( cFlat ), Empty( cKs ) ) )
     cBase := cWork + "base.apk"
     FErase( cBase )
     IF Run( Q( s_cBt + Exe( "aapt2" ) ) + " link -o " + Q( cBase ) + " -I " + Q( s_cJar ) + ;
@@ -341,9 +356,14 @@ STATIC PROCEDURE Package( cWork, cSo, cId, cLabel, cIcon, cVer, cBuild, cOrient,
 
 RETURN
 
-STATIC FUNCTION Manifest( cId, cLabel, cVer, cBuild, cOrient, lIcon )
+STATIC FUNCTION Manifest( cId, cLabel, cVer, cBuild, cOrient, lIcon, lDebug )
 
-    LOCAL e := hb_eol()
+    LOCAL e := hb_eol(), cEnv := "", a
+
+    /* SDLActivity sets SDL_ENV.<name> meta-data as environment variables */
+    FOR EACH a IN s_aEnv
+        cEnv += '        <meta-data android:name="SDL_ENV.' + Xml( a[ 1 ] ) + '" android:value="' + Xml( a[ 2 ] ) + '"/>' + e
+    NEXT
 
 RETURN '<?xml version="1.0" encoding="utf-8"?>' + e + ;
     '<manifest xmlns:android="http://schemas.android.com/apk/res/android"' + e + ;
@@ -352,14 +372,16 @@ RETURN '<?xml version="1.0" encoding="utf-8"?>' + e + ;
     '    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />' + e + ;
     '    <uses-permission android:name="android.permission.INTERNET" />' + e + ;
     '    <application android:label="' + Xml( cLabel ) + '" android:allowBackup="true"' + ;
-    IIF( lIcon, ' android:icon="@mipmap/ic_launcher"', '' ) + e + ;
+    IIF( lIcon, ' android:icon="@mipmap/ic_launcher"', '' ) + ;
+    IIF( lDebug, ' android:debuggable="true"', '' ) + e + ;
     '        android:theme="@android:style/Theme.NoTitleBar.Fullscreen"' + e + ;
     '        android:hardwareAccelerated="true" android:extractNativeLibs="true">' + e + ;
+    cEnv + ;
     '        <activity android:name="' + cId + '.HarbourActivity" android:label="' + Xml( cLabel ) + '"' + e + ;
     '            android:alwaysRetainTaskState="true" android:launchMode="singleInstance"' + ;
     IIF( Empty( cOrient ), '', ' android:screenOrientation="' + cOrient + '"' ) + e + ;
     '            android:configChanges="layoutDirection|locale|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation"' + e + ;
-    '            android:windowSoftInputMode="adjustResize"' + e + ;
+    '            android:windowSoftInputMode="adjustPan"' + e + ;
     '            android:preferMinimalPostProcessing="true" android:exported="true">' + e + ;
     '            <intent-filter>' + e + ;
     '                <action android:name="android.intent.action.MAIN" />' + e + ;
