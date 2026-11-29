@@ -147,7 +147,17 @@ Needs the Android SDK (`ANDROID_HOME`: build-tools, a platform, the NDK), a JDK 
 built from source (`-setup` builds its libraries for Android with the NDK's clang). Options:
 `-o<app.apk> -name= -id=<package> -icon=<png> -version= -build=`, `-landscape` / `-portrait`,
 `-fontdp=10` (the smallest font), `-theme=`, `-env=NAME=value`, `-log` (trace to logcat),
-`-keystore= -storepass= -alias= -keypass=` for a release key; the rest goes to hbmk2.
+`-storage` (see below), `-keystore= -storepass= -alias= -keypass=` for a release key; the rest
+goes to hbmk2.
+
+Files: the program starts in the app's own folder. `HG_FILES`, `HG_STORAGE` and `HG_DOWNLOAD`
+hold that folder, the shared storage and its Download folder (HTFileDialog shows them at the top
+of its tree). With `-storage` the app asks once, at its first start, for "All files access"
+(Android 11+; older: the storage permission) and then reads and writes the shared storage:
+tables in Download. Harbour must be built for Android with `-DHB_USE_BSDLOCKS_OFF` (`-setup`
+does it): the shared storage has no `flock()`, so shared / exclusive USE failed there with
+error 32; POSIX locks work. A Harbour built for Android before: delete `lib/android/clang/libhbrtl.a`
+and `src/rtl/obj/android`, then `-setup` again.
 
 <p>
 <img src="docs/images/android-get.png" width="240" alt="samples/get on Android: the keyboard for a field">

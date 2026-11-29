@@ -15,6 +15,8 @@
  *   -theme=<name>         the start theme (HG_THEME), e.g. "Fluent Dark"
  *   -env=<NAME=value>     an environment variable for the program (more: repeat)
  *   -log                  Harbour-GUI's trace to logcat (adb logcat -s SDL/APP)
+ *   -storage              the shared storage (Download, ...): "All files access", asked at
+ *                         the first start (Android 11+; older: the storage permission)
  *                         (a debug build - the debug key - is debuggable: adb shell run-as
  *                         <package> cat files/error.log)
  *   -keystore=<file> -storepass=<pw> -alias=<name> -keypass=<pw>   the signing key
@@ -39,6 +41,7 @@
 #define TRIPLE      "aarch64-linux-android" + API_MIN
 
 STATIC s_aEnv := {}
+STATIC s_lStorage := .F.
 STATIC s_cHbBin, s_cGui, s_cCui, s_cHb, s_cSdk, s_cNdk, s_cBt, s_cJar, s_cJdk, s_cTmpBin
 
 PROCEDURE Main( ... )
@@ -63,6 +66,7 @@ PROCEDURE Main( ... )
         CASE Left( c, 8 ) == "-fontdp=" ; AAdd( s_aEnv, { "HG_FONTDP", SubStr( c, 9 ) } )
         CASE Left( c, 7 ) == "-theme=" ; AAdd( s_aEnv, { "HG_THEME", SubStr( c, 8 ) } )
         CASE c == "-log"               ; AAdd( s_aEnv, { "HG_LOG", "logcat" } )
+        CASE c == "-storage"           ; s_lStorage := .T.
         CASE Left( c, 5 ) == "-env=" .AND. "=" $ SubStr( c, 6 )
             AAdd( s_aEnv, { Left( SubStr( c, 6 ), At( "=", SubStr( c, 6 ) ) - 1 ), SubStr( c, 6 + At( "=", SubStr( c, 6 ) ) ) } )
         CASE Left( c, 10 ) == "-keystore=" ; cKs := SubStr( c, 11 )
@@ -83,7 +87,7 @@ PROCEDURE Main( ... )
         OutStd( "hbapk: a Harbour-CUI program as an Android app (.apk)" + hb_eol() + ;
                 "  hbrun hbapk.hb <prog.prg | prog.hbp> [-o<app.apk>] [-name=<label>] [-id=<package>] [-icon=<png>]" + hb_eol() + ;
                 "                 [-version=1.0] [-build=1] [-landscape | -portrait] [-fontdp=10] [-theme=<name>]" + hb_eol() + ;
-                "                 [-env=NAME=value] [-log] [hbmk2 options]" + hb_eol() + ;
+                "                 [-env=NAME=value] [-log] [-storage] [hbmk2 options]" + hb_eol() + ;
                 "  hbrun hbapk.hb -setup     Harbour and Harbour-CUI for Android, once" + hb_eol() )
         ErrorLevel( 1 )
         RETURN
@@ -239,7 +243,10 @@ STATIC PROCEDURE Setup()
         hb_SetEnv( "HB_PLATFORM", "android" )
         hb_SetEnv( "HB_COMPILER", "clang" )
         hb_SetEnv( "HB_HOST_BIN", s_cHbBin )
-        hb_SetEnv( "HB_USER_CFLAGS", "--target=" + TRIPLE + " -fPIC" )
+        /* the DENY_* emulation (shared / exclusive USE) with POSIX locks: Android's
+           shared storage (/storage/emulated: Download, ...) has no flock() (ENOSYS),
+           fcntl() locks work there */
+        hb_SetEnv( "HB_USER_CFLAGS", "--target=" + TRIPLE + " -fPIC -DHB_USE_BSDLOCKS_OFF" )
         hb_SetEnv( "HB_USER_LDFLAGS", "--target=" + TRIPLE )
         hb_SetEnv( "HB_BUILD_PARTS", "lib" )
         hb_SetEnv( "HB_BUILD_DYN", "no" )
@@ -271,14 +278,7 @@ STATIC PROCEDURE Package( cWork, cSo, cId, cLabel, cIcon, cVer, cBuild, cOrient,
     CopyTree( s_cGui + "android" + hb_ps() + "java" + hb_ps(), cJava )
     cDir := cJava + StrTran( cId, ".", hb_ps() ) + hb_ps()
     hb_DirBuild( cDir )
-    hb_MemoWrit( cDir + "HarbourActivity.java", ;
-        "package " + cId + ";" + hb_eol() + hb_eol() + ;
-        "import org.libsdl.app.SDLActivity;" + hb_eol() + hb_eol() + ;
-        "public class HarbourActivity extends SDLActivity {" + hb_eol() + ;
-        "    @Override" + hb_eol() + ;
-        "    protected String[] getLibraries() {" + hb_eol() + ;
-        '        return new String[] { "main" };' + hb_eol() + ;
-        "    }" + hb_eol() + "}" + hb_eol() )
+    hb_MemoWrit( cDir + "HarbourActivity.java", Activity( cId ) )
     JavaFiles( cJava, aFiles )
     hb_DirBuild( cCls )
     hb_MemoWrit( cWork + "javac.txt", ArgList( aFiles ) )
@@ -356,6 +356,72 @@ STATIC PROCEDURE Package( cWork, cSo, cId, cLabel, cIcon, cVer, cBuild, cOrient,
 
 RETURN
 
+/* SDL's activity loading only libmain.so (SDL is linked into it). Before the
+   program starts: where the shared storage is (HG_STORAGE, HG_DOWNLOAD) and the app's
+   own folder (HG_FILES) as environment variables; with -storage the access is
+   asked once (the user may refuse; Settings - Apps grants it later) */
+STATIC FUNCTION Activity( cId )
+
+    LOCAL e := hb_eol()
+
+RETURN "package " + cId + ";" + e + e + ;
+    "import android.content.Intent;" + e + ;
+    "import android.content.SharedPreferences;" + e + ;
+    "import android.content.pm.PackageManager;" + e + ;
+    "import android.net.Uri;" + e + ;
+    "import android.os.Build;" + e + ;
+    "import android.os.Bundle;" + e + ;
+    "import android.os.Environment;" + e + ;
+    "import android.provider.Settings;" + e + ;
+    "import org.libsdl.app.SDLActivity;" + e + e + ;
+    "public class HarbourActivity extends SDLActivity {" + e + ;
+    "    private static final boolean STORAGE = " + IIF( s_lStorage, "true", "false" ) + ";" + e + e + ;
+    "    @Override" + e + ;
+    "    protected String[] getLibraries() {" + e + ;
+    '        return new String[] { "main" };' + e + ;
+    "    }" + e + e + ;
+    "    @Override" + e + ;
+    "    protected void onCreate( Bundle state ) {" + e + ;
+    "        super.onCreate( state );         /* loads libmain.so; main() starts later */" + e + ;
+    '        setEnv( "HG_FILES", path( getFilesDir() ) );' + e + ;
+    '        setEnv( "HG_STORAGE", path( Environment.getExternalStorageDirectory() ) );' + e + ;
+    '        setEnv( "HG_DOWNLOAD", path( Environment.getExternalStoragePublicDirectory( Environment.DIRECTORY_DOWNLOADS ) ) );' + e + ;
+    "        if( STORAGE )" + e + ;
+    "            askStorage();" + e + ;
+    "    }" + e + e + ;
+    "    /* through SDL (native code), not android.system.Os: where arm64 code is" + e + ;
+    "       translated (x86_64 emulators) it has a C library of its own */" + e + ;
+    "    /* /data/data/<id>/files as the program's current folder (not /data/user/0/...) */" + e + ;
+    "    private static String path( java.io.File f ) {" + e + ;
+    "        try { return f.getCanonicalPath(); } catch( Exception ex ) { return f.getAbsolutePath(); }" + e + ;
+    "    }" + e + e + ;
+    "    private static void setEnv( String name, String value ) {" + e + ;
+    "        try { nativeSetenv( name, value ); } catch( Throwable t ) { }" + e + ;
+    "    }" + e + e + ;
+    "    private void askStorage() {" + e + ;
+    '        SharedPreferences pref = getSharedPreferences( "harbour", MODE_PRIVATE );' + e + ;
+    '        if( pref.getBoolean( "storageAsked", false ) )' + e + ;
+    "            return;" + e + ;
+    "        if( Build.VERSION.SDK_INT >= 30 ) {" + e + ;
+    "            if( Environment.isExternalStorageManager() )" + e + ;
+    "                return;" + e + ;
+    "            try {" + e + ;
+    "                startActivity( new Intent( Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION," + e + ;
+    '                                           Uri.parse( "package:" + getPackageName() ) ) );' + e + ;
+    "            } catch( Exception ex ) {" + e + ;
+    "                try { startActivity( new Intent( Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION ) ); }" + e + ;
+    "                catch( Exception ex2 ) { }" + e + ;
+    "            }" + e + ;
+    "        } else if( Build.VERSION.SDK_INT >= 23 ) {" + e + ;
+    "            if( checkSelfPermission( android.Manifest.permission.WRITE_EXTERNAL_STORAGE ) == PackageManager.PERMISSION_GRANTED )" + e + ;
+    "                return;" + e + ;
+    "            requestPermissions( new String[] { android.Manifest.permission.READ_EXTERNAL_STORAGE," + e + ;
+    "                                               android.Manifest.permission.WRITE_EXTERNAL_STORAGE }, 7301 );" + e + ;
+    "        }" + e + ;
+    '        pref.edit().putBoolean( "storageAsked", true ).apply();' + e + ;
+    "    }" + e + ;
+    "}" + e
+
 STATIC FUNCTION Manifest( cId, cLabel, cVer, cBuild, cOrient, lIcon, lDebug )
 
     LOCAL e := hb_eol(), cEnv := "", a
@@ -371,11 +437,16 @@ RETURN '<?xml version="1.0" encoding="utf-8"?>' + e + ;
     '    <uses-feature android:glEsVersion="0x00030000" />' + e + ;
     '    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />' + e + ;
     '    <uses-permission android:name="android.permission.INTERNET" />' + e + ;
+    IIF( s_lStorage, ;
+    '    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />' + e + ;
+    '    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />' + e + ;
+    '    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />' + e, "" ) + ;
     '    <application android:label="' + Xml( cLabel ) + '" android:allowBackup="true"' + ;
     IIF( lIcon, ' android:icon="@mipmap/ic_launcher"', '' ) + ;
     IIF( lDebug, ' android:debuggable="true"', '' ) + e + ;
     '        android:theme="@android:style/Theme.NoTitleBar.Fullscreen"' + e + ;
-    '        android:hardwareAccelerated="true" android:extractNativeLibs="true">' + e + ;
+    '        android:hardwareAccelerated="true" android:extractNativeLibs="true"' + ;
+    IIF( s_lStorage, ' android:requestLegacyExternalStorage="true"', "" ) + '>' + e + ;
     cEnv + ;
     '        <activity android:name="' + cId + '.HarbourActivity" android:label="' + Xml( cLabel ) + '"' + e + ;
     '            android:alwaysRetainTaskState="true" android:launchMode="singleInstance"' + ;
