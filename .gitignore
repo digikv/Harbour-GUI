@@ -1,0 +1,16 @@
+third_party/
+lib/
+obj/
+*.exe
+*.o
+*.bmp
+samples/*/hbmk.hbm
+samples/*/log.txt
+# the samples are built here (build.sh): Windows .exe, Linux binaries
+samples/*/
+# the applications are built here (apps/build.sh)
+apps/*/
+
+# private: the library sources (their own local repository in src/.git) and notes
+src/
+CLAUDE.md

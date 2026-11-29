@@ -1,0 +1,119 @@
+# Harbour-GUI
+
+**Your [Harbour-CUI](https://github.com/digikv/Harbour-CUI) program as a real GUI program,
+without changing a line of its code.**
+
+Build the program with `hbimgui.hbc` instead of `hbtui.hbc`. The result is one .exe drawn on
+the GPU (SDL3 + Dear ImGui) in a Windows 11 style: real buttons, fields, tables, menus, dialogs,
+proportional fonts, the mouse, light and dark themes in the system's accent color.
+
+```
+hbmk2 myprog.prg ..\Harbour-CUI\hbtui.hbc       →  text mode (console), as before
+hbmk2 myprog.prg ..\Harbour-GUI\hbimgui.hbc     →  the same program as a GUI
+```
+
+The keys, focus, `VALID`, `WHEN`, `PICTURE`, TBrowse, `onKey`, menus and dialogs work as they
+did: the program does not know it is no longer in a console.
+
+## Before and after
+
+The applications that come with Harbour-CUI, built twice from the same sources.
+
+| Harbour-CUI (console) | Harbour-GUI |
+|---|---|
+| ![CNC console](docs/images/cui-cnc.png) | ![CNC GUI](docs/images/cnc.png) |
+| **CNC**, a two-panel file manager | |
+| ![CEdit console](docs/images/cui-cedit.png) | ![CEdit GUI](docs/images/cedit.png) |
+| **CEdit**, a text editor with syntax colors | |
+| ![CBro console](docs/images/cui-cbro.png) | ![CBro GUI](docs/images/cbro.png) |
+| **CBro**, a DBF / SQL / LetoDB browser | |
+| ![CuiBuilder console](docs/images/cui-cuibuilder.png) | ![CuiBuilder GUI](docs/images/cuibuilder.png) |
+| **CuiBuilder**, builds Harbour projects | |
+| ![Windows console](docs/images/cui-windows.png) | ![Windows GUI](docs/images/windows.png) |
+| Floating windows with HTBrowse grids | |
+
+More samples:
+
+![Showcase](docs/images/showcase.png)
+![Business widgets](docs/images/business.png)
+![Charts, Fluent Light](docs/images/charts.png)
+
+## Start here
+
+New to Harbour? **[docs/TUTORIAL.md](docs/TUTORIAL.md)** takes you from installing the compiler to
+your first window, buttons, a data entry form and a menu, step by step.
+
+In short, on Windows:
+
+1. Harbour with 32-bit MinGW (`hbmk2` on the PATH).
+2. Harbour-CUI and Harbour-GUI in folders next to each other:
+   ```
+   D:\projekti\Harbour-CUI     git clone https://github.com/digikv/Harbour-CUI
+   D:\projekti\Harbour-GUI     this repository
+   ```
+3. Build Harbour-CUI once: `cd D:\projekti\Harbour-CUI` then `hbmk2 hbtui.hbp`.
+4. Build your program: `hbmk2 myprog.prg ..\Harbour-GUI\hbimgui.hbc`.
+
+The library comes ready built (`lib/win/mingw`, `lib/linux/gcc`), SDL3 is linked in statically:
+the program is a single .exe, nothing to install next to it.
+
+## Harbour-CUI's samples and applications
+
+```sh
+sh samples/build.sh showcase/showcase window/window_01 browse/browse    # samples/<dir>/<name>.exe
+sh apps/build.sh cnc cedit cuibuilder cbro                              # apps/<app>/<app>.exe
+```
+
+Both build from Harbour-CUI's sources, untouched, and write nothing into Harbour-CUI.
+
+## Themes
+
+Two themes are added: **Fluent Light** and **Fluent Dark** (Windows 11 colors, the system's
+accent color). A program that kept Harbour-CUI's default theme starts in the one matching the
+system's light / dark setting; a theme the program loads itself wins over it. The environment
+variable `HG_THEME` chooses at start: `HG_THEME=Classic`, `HG_THEME="Fluent Light"`, or any theme
+name.
+
+Other settings: `HG_WINDOWED=1` starts in a window instead of full screen (a double click on the
+title bar switches), `HG_SYSFONTS=1` uses the system's fonts instead of the built-in Inter /
+JetBrains Mono.
+
+## Testing without touching the keyboard
+
+```
+HG_SCRIPT="20:key=tab;25:text=abc;30:click=120,80;40:shot=a.bmp;45:quit" myprog.exe
+```
+
+Steps by frame number; the events go into the program's own queue (the window does not take the
+keyboard or the mouse), `shot=` saves the screen as BMP. `HG_LOG=file` writes a trace, with the
+widgets still drawn as cells.
+
+## Linux
+
+The same programs build on Linux (X11; tested on Ubuntu 24.04):
+
+```sh
+hbmk2 myprog.prg ../Harbour-GUI/hbimgui.hbc
+sh tools/linux_apps.sh cnc cedit cuibuilder cbro        # the applications, run on a hidden display
+```
+
+Light or dark and the accent color follow GNOME (`gsettings` color-scheme, accent-color) or
+`GTK_THEME=...:dark`.
+
+## What is drawn natively
+
+Windows and dialogs, menus, labels, buttons, check boxes and radio buttons, fields (HTGet,
+HTLineEdit, HTAmountEdit, HTDatePicker, HTSearchBox), combo and list boxes, HTBrowse (as a
+table), tabs, status bar, progress, frames, tool bar, spinners, scroll bars, text editors,
+tree view, splitter, property grid, tag input, Markdown view, file dialog, log and hex views,
+charts, message boxes and toasts, and the applications' own widgets (CNC panels, CEdit's
+editor). A program's own widget class that paints itself in cells still works: it is drawn as
+cells. A subclass of a library widget is drawn as its parent.
+
+How it is done: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
+
+## Licenses
+
+Harbour-GUI is distributed as a library. It contains SDL3 (zlib license) and Dear ImGui /
+cimgui (MIT); the fonts Inter and JetBrains Mono are under the SIL Open Font License. Their
+texts are in [licenses/](licenses) and [assets/fonts](assets/fonts).

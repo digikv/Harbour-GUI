@@ -1,0 +1,29 @@
+# Harbour-GUI: libhbimgui (SDL3 + Dear ImGui through cimgui, the Harbour bridge,
+# the ImGui backend of Harbour-CUI)
+#   hbmk2 hbimgui.hbp
+-hblib
+-inc
+-olib/${hb_plat}/${hb_comp}/hbimgui
+-workdir=obj/${hb_plat}/${hb_comp}
+
+-w3 -es2
+-i../Harbour-CUI/include
+-iinclude
+-ithird_party/cimgui
+-ithird_party/cimgui/imgui
+{win}-ithird_party/sdl3/include
+{unix}-ithird_party/sdl3-linux/include
+-cflag=-O2
+-cflag=-Wno-array-bounds
+
+third_party/cimgui/imgui/imgui.cpp
+third_party/cimgui/imgui/imgui_draw.cpp
+third_party/cimgui/imgui/imgui_tables.cpp
+third_party/cimgui/imgui/imgui_widgets.cpp
+third_party/cimgui/imgui/imgui_demo.cpp
+third_party/cimgui/cimgui.cpp
+src/hg_impl.cpp
+src/hbimgui.c
+src/hg_fonts.c
+src/hg_system.c
+src/*.prg
