@@ -96,6 +96,9 @@ cd cuibuilder && build-gui          rem guibuilder.exe
 With hbmk2 alone, add `hbimgui.hbc -gtnul` and an own `-o` to the usual command:
 `hbmk2 cbro.hbp ..\..\..\Harbour-GUI\hbimgui.hbc -gtnul -ogbro`.
 
+On Linux the same with `build-gui.sh` (`cd ~/Harbour-CUI/samples && ./build-gui.sh`,
+`cbro/build-gui.sh`, ...): `./gshowcase`, `./gbro`, ...
+
 ## Themes
 
 Two themes are added: **Fluent Light** and **Fluent Dark** (Windows 11 colors, the system's
