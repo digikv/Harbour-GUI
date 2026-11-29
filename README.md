@@ -149,6 +149,14 @@ built from source (`-setup` builds its libraries for Android with the NDK's clan
 `-fontdp=10` (the smallest font), `-theme=`, `-env=NAME=value`, `-log` (trace to logcat),
 `-keystore= -storepass= -alias= -keypass=` for a release key; the rest goes to hbmk2.
 
+<p>
+<img src="docs/images/android-get.png" width="240" alt="samples/get on Android: the keyboard for a field">
+<img src="docs/images/android-browse.png" width="560" alt="samples/browse on Android, landscape: a long press opens the context menu">
+</p>
+
+*Harbour-CUI's `get` sample (the keyboard appears for a field) and `browse` built with
+`-landscape` (a long press opens the context menu), on Android 15.*
+
 On the phone the program runs as it is:
 
 | Touch | Becomes |
