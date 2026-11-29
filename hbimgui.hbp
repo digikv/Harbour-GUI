@@ -26,4 +26,5 @@ src/hg_impl.cpp
 src/hbimgui.c
 src/hg_fonts.c
 src/hg_system.c
+src/hg_gt.c
 src/*.prg

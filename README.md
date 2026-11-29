@@ -15,6 +15,18 @@ hbmk2 myprog.prg ..\Harbour-GUI\hbimgui.hbc     →  the same program as a GUI
 The keys, focus, `VALID`, `WHEN`, `PICTURE`, TBrowse, `onKey`, menus and dialogs work as they
 did: the program does not know it is no longer in a console.
 
+## Where is the source?
+
+Harbour-GUI is only a drawing layer. All the classes your program uses (windows, dialogs,
+HTGet, HTBrowse, menus, the event loop...) are in **Harbour-CUI**, with full source:
+<https://github.com/digikv/Harbour-CUI>. Harbour-GUI hooks into it and draws the same widgets
+with SDL3 + Dear ImGui instead of characters. It is shipped here as a ready-built library
+(`lib/`), the same for every program.
+
+The samples and the applications in the screenshots (CNC, CEdit, CBro, CuiBuilder) are also
+Harbour-CUI's: their sources are in Harbour-CUI's `samples/` folder. `samples/build.sh` and
+`apps/build.sh` here build those very sources as GUI programs.
+
 ## Before and after
 
 The applications that come with Harbour-CUI, built twice from the same sources.
