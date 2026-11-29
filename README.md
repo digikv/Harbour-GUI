@@ -78,6 +78,24 @@ sh apps/build.sh cnc cedit cuibuilder cbro                              # apps/<
 
 Both build from Harbour-CUI's sources, untouched, and write nothing into Harbour-CUI.
 
+Without `sh`, from a plain `cmd` window: Harbour-CUI has a `build-gui.bat` that builds them next
+to the text mode programs, with a `g` in front of the name (Harbour-GUI next to the Harbour-CUI
+folder, or `set HBGUI=<folder>`):
+
+```bat
+cd D:\projekti\Harbour-CUI\samples
+build-gui                           rem every sample: showcase\gshowcase.exe, window\gwindow_01.exe, ...
+build-gui hello menu\menu_01        rem only these
+
+cd cbro       && build-gui          rem gbro.exe
+cd cnc        && build-gui          rem gnc.exe
+cd cedit      && build-gui          rem gdit.exe
+cd cuibuilder && build-gui          rem guibuilder.exe
+```
+
+With hbmk2 alone, add `hbimgui.hbc -gtnul` and an own `-o` to the usual command:
+`hbmk2 cbro.hbp ..\..\..\Harbour-GUI\hbimgui.hbc -gtnul -ogbro`.
+
 ## Themes
 
 Two themes are added: **Fluent Light** and **Fluent Dark** (Windows 11 colors, the system's
