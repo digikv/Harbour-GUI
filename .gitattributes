@@ -1,1 +1,6 @@
 *.sh text eol=lf
+# the Android Java wrapper (SDL's) is not counted in the language statistics
+android/** linguist-vendored
+# Harbour sources
+*.prg linguist-language=Harbour
+*.hb linguist-language=Harbour
