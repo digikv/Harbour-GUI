@@ -133,6 +133,23 @@ sh tools/linux_apps.sh cnc cedit cuibuilder cbro        # the applications, run 
 Light or dark and the accent color follow GNOME (`gsettings` color-scheme, accent-color) or
 `GTK_THEME=...:dark`.
 
+## Android (first steps)
+
+A program builds as an Android app (`.apk`, arm64-v8a, Android 7+) with `tools/hbapk.hb`:
+
+```sh
+hbrun ../Harbour-GUI/tools/hbapk.hb -setup                  # once: Harbour + Harbour-CUI for Android
+hbrun ../Harbour-GUI/tools/hbapk.hb hello.prg -name=Hello   # hello.apk, signed with the debug key
+adb install -r hello.apk
+```
+
+Needs the Android SDK (`ANDROID_HOME`: build-tools, a platform, the NDK), a JDK and Harbour
+built from source (`-setup` builds its libraries for Android with the NDK's clang). Options:
+`-o<app.apk> -name= -id=<package> -icon=<png> -version= -build= -landscape -portrait`,
+`-keystore= -storepass= -alias= -keypass=` for a release key; the rest goes to hbmk2.
+The program runs as it is (OpenGL ES 3, the system's dark mode); touch input and fitting the
+grid to the phone's screen come next.
+
 ## What is drawn natively
 
 Windows and dialogs, menus, labels, buttons, check boxes and radio buttons, fields (HTGet,

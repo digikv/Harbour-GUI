@@ -9,14 +9,16 @@ hbcs=../Harbour-CUI/hbtui.hbc
 incpaths=include
 libpaths=lib/${hb_plat}/${hb_comp}
 {win}libpaths=third_party/sdl3/lib
-{unix}libpaths=third_party/sdl3-linux/lib
+{linux}libpaths=third_party/sdl3-linux/lib
+{android}libpaths=third_party/sdl3-android/lib
 libs=hbimgui
 # links the backend (its INIT PROCEDURE installs it) into programs that never name it
 requests=HT_BACKEND
 libs=SDL3
 {win}libs=imm32 winmm version setupapi ole32 oleaut32 uuid gdi32 user32 shell32 advapi32 kernel32 dinput8 cfgmgr32
-{unix}libs=dl pthread m rt
-{allgcc}libs=stdc++
+{linux}libs=dl pthread m rt
+{android}libs=GLESv3 EGL OpenSLES android log dl m
+{allgcc&!android}libs=stdc++
 
 # no terminal: the screen buffer is the nul GT (widgets paint their cells there)
 gui=yes

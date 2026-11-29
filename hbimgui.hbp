@@ -12,7 +12,8 @@
 -ithird_party/cimgui
 -ithird_party/cimgui/imgui
 {win}-ithird_party/sdl3/include
-{unix}-ithird_party/sdl3-linux/include
+{linux}-ithird_party/sdl3-linux/include
+{android}-ithird_party/sdl3-android/include
 -cflag=-O2
 -cflag=-Wno-array-bounds
 
@@ -27,4 +28,5 @@ src/hbimgui.c
 src/hg_fonts.c
 src/hg_system.c
 src/hg_gt.c
+src/hg_android.c
 src/*.prg
