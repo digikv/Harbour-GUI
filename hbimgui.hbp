@@ -1,6 +1,12 @@
 # Harbour-GUI: libhbimgui (SDL3 + Dear ImGui through cimgui, the Harbour bridge,
 # the ImGui backend of Harbour-CUI)
 #   hbmk2 hbimgui.hbp
+# without the library sources (src/ is not public) say what to do instead of compiler errors
+"{!hb_ispath='src/hbimgui.c'}-echo=Harbour-GUI: hbimgui.hbp builds the library itself, from sources that are not public."
+"{!hb_ispath='src/hbimgui.c'}-echo=The library is ready built in lib/ (MinGW, MSVC, Linux, Android): there is nothing to build here."
+"{!hb_ispath='src/hbimgui.c'}-echo=  1. Harbour-CUI, once:  hbmk2 hbtui.hbp   (in the Harbour-CUI folder)"
+"{!hb_ispath='src/hbimgui.c'}-echo=  2. your program:       hbmk2 myprog.prg ..\Harbour-GUI\hbimgui.hbc"
+"{!hb_ispath='src/hbimgui.c'}-stop=See README.md: Start here, Compilers."
 -hblib
 -inc
 -olib/${hb_plat}/${hb_comp}/hbimgui

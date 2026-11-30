@@ -75,6 +75,9 @@ In short, on Windows:
 The library comes ready built, SDL3 is linked in statically: the program is a single .exe,
 nothing to install next to it.
 
+Do not run `hbmk2 hbimgui.hbp`: it builds the library itself, from sources that are not in this
+repository. Steps 3 and 4 are all a program needs.
+
 ## Compilers
 
 | Platform | Compiler (hbmk2 `-comp=`) | Ready built library | SDL3 |
