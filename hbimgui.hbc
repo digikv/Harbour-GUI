@@ -4,7 +4,10 @@ description=Harbour-GUI: SDL3 + Dear ImGui backend of Harbour-CUI
 
 # the GT first: the first gt= is the default (hbtui.hbc names gtwvt / gtxwc)
 gt=gtnul
-hbcs=../Harbour-CUI/hbtui.hbc
+# Harbour-CUI next to this folder: Harbour-CUI, or Harbour-CUI-main as GitHub's zip
+# unpacks it (hbmk2 looks for an .hbc in the libpaths too, in this order)
+libpaths=../Harbour-CUI ../Harbour-CUI-main
+hbcs=hbtui.hbc
 
 incpaths=include
 libpaths=lib/${hb_plat}/${hb_comp}

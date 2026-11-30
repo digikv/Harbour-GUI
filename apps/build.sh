@@ -6,9 +6,11 @@
 # comes in (it names hbtui.hbc itself, the nul GT first). Nothing is written
 # into Harbour-CUI (its own -o would put the GUI program over the CUI one).
 cd "$(dirname "$0")"
+# Harbour-CUI next to Harbour-GUI (Harbour-CUI-main: GitHub's zip)
+C=Harbour-CUI; [ -d "../../$C" ] || C=Harbour-CUI-main
 for a in "$@"; do
    mkdir -p "$a"
-   S="../../../Harbour-CUI/samples/$a"
+   S="../../../$C/samples/$a"
    [ -f "$a/$S/$a.hbp" ] || { echo "no $a.hbp"; continue; }
    # an optional {filter} at the start of a line; one path rule per line
    # (the CRs go first: the .hbp has CRLF, and $ must match before them on Linux too)

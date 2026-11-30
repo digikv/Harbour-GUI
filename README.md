@@ -58,16 +58,18 @@ your first window, buttons, a data entry form and a menu, step by step.
 In short, on Windows:
 
 1. Harbour with 32-bit MinGW (`hbmk2` on the PATH).
-2. Harbour-CUI and Harbour-GUI in folders next to each other:
+2. Harbour-CUI and Harbour-GUI next to each other, in one folder (any name, any drive):
    ```
-   D:\projekti\Harbour-CUI     git clone https://github.com/digikv/Harbour-CUI
-   D:\projekti\Harbour-GUI     this repository
+   Harbour-CUI\     git clone https://github.com/digikv/Harbour-CUI
+   Harbour-GUI\     this repository
+   myprog\          your program (or any other folder at that level)
    ```
-   From the GitHub zips (Code - Download ZIP) the folders come out as `Harbour-CUI-main` and
-   `Harbour-GUI-main`: rename them to `Harbour-CUI` and `Harbour-GUI`, or hbmk2 does not find
-   `hbimgui.hbc` / `hbtui.hbc` (hbimgui.hbc looks for `../Harbour-CUI/hbtui.hbc`).
-3. Build Harbour-CUI once: `cd D:\projekti\Harbour-CUI` then `hbmk2 hbtui.hbp`.
-4. Build your program: `hbmk2 myprog.prg ..\Harbour-GUI\hbimgui.hbc`.
+   Every path is relative to that: nothing is tied to a drive or a folder name above them.
+   The GitHub zips (Code - Download ZIP) unpack as `Harbour-CUI-main` and `Harbour-GUI-main`:
+   that works as it is (`hbimgui.hbc` finds `Harbour-CUI` or `Harbour-CUI-main` next to it);
+   name your own folder in the commands, e.g. `..\Harbour-GUI-main\hbimgui.hbc`.
+3. Build Harbour-CUI once: `cd Harbour-CUI` then `hbmk2 hbtui.hbp`.
+4. Build your program, in its folder: `hbmk2 myprog.prg ..\Harbour-GUI\hbimgui.hbc`.
 
 The library comes ready built (`lib/win/mingw`, `lib/linux/gcc`), SDL3 is linked in statically:
 the program is a single .exe, nothing to install next to it.
@@ -86,7 +88,7 @@ to the text mode programs, with a `g` in front of the name (Harbour-GUI next to 
 folder, or `set HBGUI=<folder>`):
 
 ```bat
-cd D:\projekti\Harbour-CUI\samples
+cd Harbour-CUI\samples
 build-gui                           rem every sample: showcase\gshowcase.exe, window\gwindow_01.exe, ...
 build-gui hello menu\menu_01        rem only these
 

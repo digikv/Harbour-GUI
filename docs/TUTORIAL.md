@@ -67,29 +67,32 @@ Both should print a version.
 
 ### 1.4 Harbour-CUI and Harbour-GUI
 
-They must sit **next to each other** in the same folder. In this guide that folder is
-`D:\projekti`:
+They must sit **next to each other** in the same folder. Which folder (its name, the drive)
+does not matter: every path in this guide is relative to it.
 
 ```
-D:\projekti\Harbour-CUI      the library of windows, fields, buttons, menus ...
-D:\projekti\Harbour-GUI      draws them as a GUI
-D:\projekti\first            your programs (you make this folder)
+Harbour-CUI\      the library of windows, fields, buttons, menus ...
+Harbour-GUI\      draws them as a GUI
+first\            your programs (you make this folder)
 ```
 
+Open a command window in that folder, then:
+
 ```
-cd /d D:\projekti
 git clone https://github.com/digikv/Harbour-CUI
 ```
 
-Put Harbour-GUI next to it (`git clone` of this repository, or unpack the zip as
-`D:\projekti\Harbour-GUI`). A GitHub zip unpacks as `Harbour-GUI-main` (and `Harbour-CUI-main`):
-rename the folders without `-main`, or hbmk2 reports that it cannot find `hbimgui.hbc`.
+Put Harbour-GUI next to it (`git clone` of this repository, or unpack the zip there as
+`Harbour-GUI`). A GitHub zip unpacks as `Harbour-GUI-main` (and `Harbour-CUI-main`):
+that works too (Harbour-GUI finds `Harbour-CUI` or `Harbour-CUI-main` next to it), only write
+`..\Harbour-GUI-main\hbimgui.hbc` in the commands below, or rename the folders.
 
 Build Harbour-CUI once:
 
 ```
-cd /d D:\projekti\Harbour-CUI
+cd Harbour-CUI
 hbmk2 hbtui.hbp
+cd ..
 ```
 
 Harbour-GUI needs no building: its library is already in `lib\`.
@@ -98,7 +101,7 @@ Harbour-GUI needs no building: its library is already in `lib\`.
 
 ## 2. The first program: a window
 
-Make the folder `D:\projekti\first` and in it a file `hello.prg` (any text editor, Notepad
+Make the folder `first` next to them and in it a file `hello.prg` (any text editor, Notepad
 too) with:
 
 ```harbour
@@ -128,7 +131,7 @@ RETURN
 Build it as a **GUI** program and run it:
 
 ```
-cd /d D:\projekti\first
+cd first
 hbmk2 hello.prg ..\Harbour-GUI\hbimgui.hbc
 hello
 ```
@@ -335,8 +338,8 @@ RETURN
 | Message | What to do |
 |---|---|
 | `'hbmk2' is not recognized` | The PATH (step 1.2) is missing, or the command window was opened before it was set: open a new one. |
-| `Cannot find hbtui.hbc` / `hbimgui.hbc` | The folders are not next to each other: `D:\projekti\Harbour-CUI`, `D:\projekti\Harbour-GUI`, `D:\projekti\first`. |
-| `cannot find -lhbtui` | Harbour-CUI was not built: `cd /d D:\projekti\Harbour-CUI` and `hbmk2 hbtui.hbp`. |
+| `Cannot find hbtui.hbc` / `hbimgui.hbc` | The folders are not next to each other in one folder: `Harbour-CUI`, `Harbour-GUI`, `first` (or the zips' `Harbour-CUI-main`, `Harbour-GUI-main`). |
+| `cannot find -lhbtui` | Harbour-CUI was not built: `cd ..\Harbour-CUI` and `hbmk2 hbtui.hbp`. |
 | `Error E0030 Syntax error` | A typo in the `.prg`; the message names the line. |
 | `Warning W0032 ... is assigned but not used` | A variable is set but never read: remove it, or use it. |
 
@@ -349,7 +352,7 @@ RETURN
   `searchbox`, `wizard`, `filedialog`, `showcase` (everything at once). Read one, then build it
   here as a GUI:
   ```
-  cd /d D:\projekti\Harbour-GUI
+  cd ..\Harbour-GUI
   sh samples/build.sh controls/controls
   samples\controls\controls
   ```
@@ -362,7 +365,8 @@ RETURN
 ```sh
 sudo apt install build-essential git
 git clone https://github.com/harbour/core harbour-core && cd harbour-core && make && sudo make install
-cd ~/projekti && git clone https://github.com/digikv/Harbour-CUI && (cd Harbour-CUI && hbmk2 hbtui.hbp)
-# Harbour-GUI next to it, then in ~/projekti/first:
+# in a folder of your choice:
+git clone https://github.com/digikv/Harbour-CUI && (cd Harbour-CUI && hbmk2 hbtui.hbp)
+# Harbour-GUI next to it, then in first/ (also next to them):
 hbmk2 hello.prg ../Harbour-GUI/hbimgui.hbc && ./hello
 ```

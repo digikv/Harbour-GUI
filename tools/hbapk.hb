@@ -152,9 +152,16 @@ STATIC PROCEDURE FindTools()
     IF ! Empty( GetEnv( "HBGUI" ) )
         s_cGui := DirSep( GetEnv( "HBGUI" ) )
     ENDIF
+    /* Harbour-CUI next to it (Harbour-CUI-main: GitHub's zip), or HBCUI */
     s_cCui := hb_PathNormalize( s_cGui + ".." + hb_ps() + "Harbour-CUI" + hb_ps() )
+    IF ! hb_FileExists( s_cCui + "hbtui.hbc" )
+        s_cCui := hb_PathNormalize( s_cGui + ".." + hb_ps() + "Harbour-CUI-main" + hb_ps() )
+    ENDIF
+    IF ! Empty( GetEnv( "HBCUI" ) )
+        s_cCui := DirSep( GetEnv( "HBCUI" ) )
+    ENDIF
     IF ! hb_FileExists( s_cGui + "hbimgui.hbc" ) .OR. ! hb_FileExists( s_cCui + "hbtui.hbc" )
-        Fail( "Harbour-GUI / Harbour-CUI not found (" + s_cGui + "), set HBGUI" )
+        Fail( "Harbour-GUI / Harbour-CUI not found (" + s_cGui + "), set HBGUI / HBCUI" )
     ENDIF
     /* Harbour: the tree of hbmk2 (bin/<plat>/<comp>/): HBMK2 = its path, HB_BIN = its
        folder, else hbmk2 on the PATH */
