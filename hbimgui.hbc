@@ -11,13 +11,20 @@ hbcs=hbtui.hbc
 
 incpaths=include
 libpaths=lib/${hb_plat}/${hb_comp}
-{win}libpaths=third_party/sdl3/lib
-{linux}libpaths=third_party/sdl3-linux/lib
+# Linux 32-bit: hbmk2 does not tell x86 from x86_64 for gcc, so both folders are
+# listed and the linker skips the library of the other bitness
+{linux}libpaths=lib/linux/gcc-x86
+{mingw}libpaths=third_party/sdl3/lib
+{mingw64}libpaths=third_party/sdl3-mingw64/lib
+{msvc}libpaths=third_party/sdl3-msvc/lib
+{msvc64}libpaths=third_party/sdl3-msvc64/lib
+{linux}libpaths=third_party/sdl3-linux/lib third_party/sdl3-linux-x86/lib
 {android}libpaths=third_party/sdl3-android/lib
 libs=hbimgui
 # links the backend (its INIT PROCEDURE installs it) into programs that never name it
 requests=HT_BACKEND
-libs=SDL3
+{!allmsvc}libs=SDL3
+{allmsvc}libs=SDL3-static
 {win}libs=imm32 winmm version setupapi ole32 oleaut32 uuid gdi32 user32 shell32 advapi32 kernel32 dinput8 cfgmgr32
 {linux}libs=dl pthread m rt
 {android}libs=GLESv3 EGL OpenSLES android log dl m

@@ -57,7 +57,8 @@ your first window, buttons, a data entry form and a menu, step by step.
 
 In short, on Windows:
 
-1. Harbour with 32-bit MinGW (`hbmk2` on the PATH).
+1. Harbour (`hbmk2` on the PATH) built with any compiler of the table below: MSVC 32 / 64-bit,
+   MinGW 32 / 64-bit.
 2. Harbour-CUI and Harbour-GUI next to each other, in one folder (any name, any drive):
    ```
    Harbour-CUI\     git clone https://github.com/digikv/Harbour-CUI
@@ -71,8 +72,46 @@ In short, on Windows:
 3. Build Harbour-CUI once: `cd Harbour-CUI` then `hbmk2 hbtui.hbp`.
 4. Build your program, in its folder: `hbmk2 myprog.prg ..\Harbour-GUI\hbimgui.hbc`.
 
-The library comes ready built (`lib/win/mingw`, `lib/linux/gcc`), SDL3 is linked in statically:
-the program is a single .exe, nothing to install next to it.
+The library comes ready built, SDL3 is linked in statically: the program is a single .exe,
+nothing to install next to it.
+
+## Compilers
+
+| Platform | Compiler (hbmk2 `-comp=`) | Ready built library | SDL3 |
+|---|---|---|---|
+| Windows 32-bit | MinGW (`mingw`) | `lib/win/mingw` | `third_party/sdl3` |
+| Windows 64-bit | MinGW-w64 UCRT (`mingw64`) | `lib/win/mingw64` | `third_party/sdl3-mingw64` |
+| Windows 32-bit | MSVC (`msvc`), Visual Studio 2019 or newer | `lib/win/msvc` | `third_party/sdl3-msvc` |
+| Windows 64-bit | MSVC (`msvc64`), Visual Studio 2019 or newer | `lib/win/msvc64` | `third_party/sdl3-msvc64` |
+| Linux 64-bit | gcc | `lib/linux/gcc` | `third_party/sdl3-linux` |
+| Linux 32-bit | gcc | `lib/linux/gcc-x86` | `third_party/sdl3-linux-x86` |
+| Android arm64 | NDK clang | `lib/android/clang` | `third_party/sdl3-android` |
+
+`hbimgui.hbc` picks the right folders by itself; the commands are the same for every compiler.
+Harbour-CUI is built once with the same compiler as the program (step 3), it takes a minute.
+
+**MSVC.** The libraries are built with the Visual Studio 2019 toolset (MSVC 14.29) and the static
+C runtime (`/MT`, as hbmk2 uses), so they link with Visual Studio 2019, 2022 and 2026; the free
+"Build Tools for Visual Studio" (C++ build tools) are enough. From an "x64 Native Tools Command
+Prompt" (or after `vcvarsall.bat x64`), with a Harbour built by MSVC:
+
+```bat
+cd Harbour-CUI
+hbmk2 hbtui.hbp                                   rem -> lib\win\msvc64\hbtui.lib
+cd ..\myprog
+hbmk2 myprog.prg ..\Harbour-GUI\hbimgui.hbc      rem -> myprog.exe (64-bit)
+```
+
+The same from the "x86 Native Tools Command Prompt" gives the 32-bit program (`lib\win\msvc`).
+When several compilers are installed, name it: `hbmk2 -comp=msvc64 ...`.
+
+**MinGW 64-bit.** Built with gcc 16 (MinGW-w64, UCRT runtime: MSYS2 UCRT64 or WinLibs UCRT):
+`hbmk2 -comp=mingw64 myprog.prg ..\Harbour-GUI\hbimgui.hbc`.
+
+**Linux 32-bit.** hbmk2 does not tell a 32-bit gcc from a 64-bit one, so `hbimgui.hbc` lists both
+folders and the linker takes the one of the right bitness. With a 32-bit Harbour on a 64-bit
+system: `hbmk2 myprog.prg ../Harbour-GUI/hbimgui.hbc -cflag=-m32 -ldflag=-m32` (needs
+`gcc-multilib` and the `:i386` X11 libraries).
 
 ## Harbour-CUI's samples and applications
 

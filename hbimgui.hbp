@@ -15,7 +15,8 @@
 {linux}-ithird_party/sdl3-linux/include
 {android}-ithird_party/sdl3-android/include
 -cflag=-O2
--cflag=-Wno-array-bounds
+{allgcc}-cflag=-Wno-array-bounds
+{allmsvc}-cflag=-D_CRT_SECURE_NO_WARNINGS
 
 third_party/cimgui/imgui/imgui.cpp
 third_party/cimgui/imgui/imgui_draw.cpp
