@@ -82,7 +82,8 @@ git clone https://github.com/digikv/Harbour-CUI
 ```
 
 Put Harbour-GUI next to it (`git clone` of this repository, or unpack the zip as
-`D:\projekti\Harbour-GUI`).
+`D:\projekti\Harbour-GUI`). A GitHub zip unpacks as `Harbour-GUI-main` (and `Harbour-CUI-main`):
+rename the folders without `-main`, or hbmk2 reports that it cannot find `hbimgui.hbc`.
 
 Build Harbour-CUI once:
 

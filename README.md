@@ -63,6 +63,9 @@ In short, on Windows:
    D:\projekti\Harbour-CUI     git clone https://github.com/digikv/Harbour-CUI
    D:\projekti\Harbour-GUI     this repository
    ```
+   From the GitHub zips (Code - Download ZIP) the folders come out as `Harbour-CUI-main` and
+   `Harbour-GUI-main`: rename them to `Harbour-CUI` and `Harbour-GUI`, or hbmk2 does not find
+   `hbimgui.hbc` / `hbtui.hbc` (hbimgui.hbc looks for `../Harbour-CUI/hbtui.hbc`).
 3. Build Harbour-CUI once: `cd D:\projekti\Harbour-CUI` then `hbmk2 hbtui.hbp`.
 4. Build your program: `hbmk2 myprog.prg ..\Harbour-GUI\hbimgui.hbc`.
 
