@@ -29,6 +29,9 @@ requests=HT_BACKEND
 {linux}libs=dl pthread m rt
 {android}libs=GLESv3 EGL OpenSLES android log dl m
 {allgcc&!android}libs=stdc++
+# MinGW: everything static (SDL3 is a static library too), so the program
+# does not ask for libstdc++-6.dll, libgcc_s and libwinpthread-1.dll
+{allmingw}ldflags=-static
 
 # no terminal: the screen buffer is the nul GT (widgets paint their cells there)
 gui=yes
