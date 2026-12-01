@@ -250,3 +250,9 @@ How it is done: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
 Harbour-GUI is distributed as a library. It contains SDL3 (zlib license) and Dear ImGui /
 cimgui (MIT); the fonts Inter and JetBrains Mono are under the SIL Open Font License. Their
 texts are in [licenses/](licenses) and [assets/fonts](assets/fonts).
+
+## Support
+
+This project is developed in my spare time. If it helps you in your work, a voluntary donation to support further development is warmly appreciated:
+
+- **PayPal:** `digikv@yahoo.com` ([donate](https://www.paypal.com/donate/?business=digikv%40yahoo.com&currency_code=EUR))
