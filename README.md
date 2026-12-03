@@ -3,12 +3,12 @@
 **Your [Harbour-CUI](https://github.com/digikv/Harbour-CUI) program as a real GUI program,
 without changing a line of its code.**
 
-Build the program with `hbimgui.hbc` instead of `hbtui.hbc`. The result is one .exe drawn on
+Build the program with `hbimgui.hbc` instead of `hbcui.hbc`. The result is one .exe drawn on
 the GPU (SDL3 + Dear ImGui) in a Windows 11 style: real buttons, fields, tables, menus, dialogs,
 proportional fonts, the mouse, light and dark themes in the system's accent color.
 
 ```
-hbmk2 myprog.prg ..\Harbour-CUI\hbtui.hbc       →  text mode (console), as before
+hbmk2 myprog.prg ..\Harbour-CUI\hbcui.hbc       →  text mode (console), as before
 hbmk2 myprog.prg ..\Harbour-GUI\hbimgui.hbc     →  the same program as a GUI
 ```
 
@@ -69,7 +69,7 @@ In short, on Windows:
    The GitHub zips (Code - Download ZIP) unpack as `Harbour-CUI-main` and `Harbour-GUI-main`:
    that works as it is (`hbimgui.hbc` finds `Harbour-CUI` or `Harbour-CUI-main` next to it);
    name your own folder in the commands, e.g. `..\Harbour-GUI-main\hbimgui.hbc`.
-3. Build Harbour-CUI once: `cd Harbour-CUI` then `hbmk2 hbtui.hbp`.
+3. Build Harbour-CUI once: `cd Harbour-CUI` then `hbmk2 hbcui.hbp`.
 4. Build your program, in its folder: `hbmk2 myprog.prg ..\Harbour-GUI\hbimgui.hbc`.
 
 The library comes ready built, SDL3 is linked in statically: the program is a single .exe,
@@ -100,7 +100,7 @@ Prompt" (or after `vcvarsall.bat x64`), with a Harbour built by MSVC:
 
 ```bat
 cd Harbour-CUI
-hbmk2 hbtui.hbp                                   rem -> lib\win\msvc64\hbtui.lib
+hbmk2 hbcui.hbp                                   rem -> lib\win\msvc64\hbcui.lib
 cd ..\myprog
 hbmk2 myprog.prg ..\Harbour-GUI\hbimgui.hbc      rem -> myprog.exe (64-bit)
 ```

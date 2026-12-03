@@ -100,7 +100,7 @@ PROCEDURE Main( ... )
             RETURN
         ENDIF
     ENDIF
-    IF ! hb_FileExists( s_cHb + "lib/android/clang/libhbvm.a" ) .OR. ! hb_FileExists( s_cCui + "lib/android/clang/libhbtui.a" )
+    IF ! hb_FileExists( s_cHb + "lib/android/clang/libhbvm.a" ) .OR. ! hb_FileExists( s_cCui + "lib/android/clang/libhbcui.a" )
         Fail( "Harbour or Harbour-CUI is not built for Android yet: hbrun hbapk.hb -setup" )
     ENDIF
 
@@ -154,13 +154,13 @@ STATIC PROCEDURE FindTools()
     ENDIF
     /* Harbour-CUI next to it (Harbour-CUI-main: GitHub's zip), or HBCUI */
     s_cCui := hb_PathNormalize( s_cGui + ".." + hb_ps() + "Harbour-CUI" + hb_ps() )
-    IF ! hb_FileExists( s_cCui + "hbtui.hbc" )
+    IF ! hb_FileExists( s_cCui + "hbcui.hbc" )
         s_cCui := hb_PathNormalize( s_cGui + ".." + hb_ps() + "Harbour-CUI-main" + hb_ps() )
     ENDIF
     IF ! Empty( GetEnv( "HBCUI" ) )
         s_cCui := DirSep( GetEnv( "HBCUI" ) )
     ENDIF
-    IF ! hb_FileExists( s_cGui + "hbimgui.hbc" ) .OR. ! hb_FileExists( s_cCui + "hbtui.hbc" )
+    IF ! hb_FileExists( s_cGui + "hbimgui.hbc" ) .OR. ! hb_FileExists( s_cCui + "hbcui.hbc" )
         Fail( "Harbour-GUI / Harbour-CUI not found (" + s_cGui + "), set HBGUI / HBCUI" )
     ENDIF
     /* Harbour: the tree of hbmk2 (bin/<plat>/<comp>/): HBMK2 = its path, HB_BIN = its
@@ -266,7 +266,7 @@ STATIC PROCEDURE Setup()
         hb_SetEnv( "HB_COMPILER", "" )
     ENDIF
     OutStd( "=== Harbour-CUI for Android" + hb_eol() )
-    IF Run( Q( HbBin( "hbmk2" ) ) + " " + Q( s_cCui + "hbtui.hbp" ) + " -plat=android -comp=clang -q0 " + ;
+    IF Run( Q( HbBin( "hbmk2" ) ) + " " + Q( s_cCui + "hbcui.hbp" ) + " -plat=android -comp=clang -q0 " + ;
             "-cflag=--target=" + TRIPLE + " -cflag=-fPIC" ) != 0
         Fail( "Harbour-CUI was not built for Android - see the messages above" )
     ENDIF

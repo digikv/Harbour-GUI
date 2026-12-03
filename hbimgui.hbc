@@ -1,16 +1,17 @@
 # Harbour-GUI: a Harbour-CUI program as a GUI (SDL3 + Dear ImGui)
-#   hbmk2 myprog.prg hbimgui.hbc      (instead of hbtui.hbc)
+#   hbmk2 myprog.prg hbimgui.hbc      (instead of hbcui.hbc)
 description=Harbour-GUI: SDL3 + Dear ImGui backend of Harbour-CUI
 
-# the GT first: the first gt= is the default (hbtui.hbc names gtwvt / gtxwc)
+# the GT first: the first gt= is the default (hbcui.hbc names gtwvt / gtxwc)
 gt=gtnul
-# Harbour-CUI next to this folder. Named with its path: hbmk2 takes that file as
-# it is; a bare "hbtui.hbc" was searched in every libpath of the program first
-# and could find another hbtui.hbc (an older HBTui in Harbour's addons: link
-# errors "missing HT_WIDECELLS(), HT_MAXROW() ..."). Without that folder (GitHub's
-# zip unpacks as Harbour-CUI-main) hbmk2 looks for hbtui.hbc in the libpaths.
+# Harbour-CUI next to this folder, named with its path: hbmk2 takes that file as
+# it is (a bare name is searched in every libpath of the program first). The
+# library is hbcui, not hbtui: an older HBTui in Harbour's addons (its library
+# is hbtui too) was linked instead - link errors "missing HT_WIDECELLS() ...".
+# Without that folder (GitHub's zip unpacks as Harbour-CUI-main) hbmk2 looks
+# for hbcui.hbc in the libpaths.
 libpaths=../Harbour-CUI-main ../Harbour-CUI
-hbcs=../Harbour-CUI/hbtui.hbc
+hbcs=../Harbour-CUI/hbcui.hbc
 
 incpaths=include
 libpaths=lib/${hb_plat}/${hb_comp}

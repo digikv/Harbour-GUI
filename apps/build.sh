@@ -2,8 +2,8 @@
 # builds the Harbour-CUI applications, unchanged, as GUI programs:
 #   sh apps/build.sh cedit cnc cuibuilder cbro
 # A copy of each one's .hbp (../Harbour-CUI/samples/<app>) goes to apps/<app>:
-# its files point back to the sources, its -o and hbtui.hbc go, hbimgui.hbc
-# comes in (it names hbtui.hbc itself, the nul GT first). Nothing is written
+# its files point back to the sources, its -o and hbcui.hbc go, hbimgui.hbc
+# comes in (it names hbcui.hbc itself, the nul GT first). Nothing is written
 # into Harbour-CUI (its own -o would put the GUI program over the CUI one).
 cd "$(dirname "$0")"
 # Harbour-CUI next to Harbour-GUI (Harbour-CUI-main: GitHub's zip)

@@ -91,7 +91,7 @@ Build Harbour-CUI once:
 
 ```
 cd Harbour-CUI
-hbmk2 hbtui.hbp
+hbmk2 hbcui.hbp
 cd ..
 ```
 
@@ -141,7 +141,7 @@ A window opens with your text. Esc (or the × in the corner) closes it.
 Now the very same file as a **console** program:
 
 ```
-hbmk2 hello.prg ..\Harbour-CUI\hbtui.hbc
+hbmk2 hello.prg ..\Harbour-CUI\hbcui.hbc
 hello
 ```
 
@@ -338,8 +338,8 @@ RETURN
 | Message | What to do |
 |---|---|
 | `'hbmk2' is not recognized` | The PATH (step 1.2) is missing, or the command window was opened before it was set: open a new one. |
-| `Cannot find hbtui.hbc` / `hbimgui.hbc` | The folders are not next to each other in one folder: `Harbour-CUI`, `Harbour-GUI`, `first` (or the zips' `Harbour-CUI-main`, `Harbour-GUI-main`). |
-| `cannot find -lhbtui` | Harbour-CUI was not built: `cd ..\Harbour-CUI` and `hbmk2 hbtui.hbp`. |
+| `Cannot find hbcui.hbc` / `hbimgui.hbc` | The folders are not next to each other in one folder: `Harbour-CUI`, `Harbour-GUI`, `first` (or the zips' `Harbour-CUI-main`, `Harbour-GUI-main`). |
+| `cannot find -lhbcui` | Harbour-CUI was not built: `cd ..\Harbour-CUI` and `hbmk2 hbcui.hbp`. |
 | `Error E0030 Syntax error` | A typo in the `.prg`; the message names the line. |
 | `Warning W0032 ... is assigned but not used` | A variable is set but never read: remove it, or use it. |
 
@@ -366,7 +366,7 @@ RETURN
 sudo apt install build-essential git
 git clone https://github.com/harbour/core harbour-core && cd harbour-core && make && sudo make install
 # in a folder of your choice:
-git clone https://github.com/digikv/Harbour-CUI && (cd Harbour-CUI && hbmk2 hbtui.hbp)
+git clone https://github.com/digikv/Harbour-CUI && (cd Harbour-CUI && hbmk2 hbcui.hbp)
 # Harbour-GUI next to it, then in first/ (also next to them):
 hbmk2 hello.prg ../Harbour-GUI/hbimgui.hbc && ./hello
 ```

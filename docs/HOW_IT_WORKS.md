@@ -81,7 +81,7 @@ title bar, after the title, and the window's rows start under it.
     sh apps/build.sh cedit cnc cuibuilder cbro        (Linux: sh tools/linux_apps.sh cnc cedit cuibuilder)
 
 builds Harbour-CUI's applications unchanged, from a copy of each one's .hbp in apps/<app>
-(hbimgui.hbc instead of hbtui.hbc; nothing is written into Harbour-CUI). A program's own start
+(hbimgui.hbc instead of hbcui.hbc; nothing is written into Harbour-CUI). A program's own start
 theme (CNC's Norton) gives way to Fluent at the first frame unless HG_THEME names one; its menu
 can still pick another. Drawn for them: CNC's panels (an Explorer-like list), its key bar and
 command line; CEdit's editor HTCodeEdit (mono at the font's own advance, the program's syntax

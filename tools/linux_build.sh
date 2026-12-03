@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")/.."
 command -v hbmk2 >/dev/null || PATH="${HB_BIN:-/opt/harbour-core/bin/linux/gcc}:$PATH"
 export PATH
-( cd ../Harbour-CUI && hbmk2 hbtui.hbp -q0 2>&1 | grep -iE "error|warning" || true )
+( cd ../Harbour-CUI && hbmk2 hbcui.hbp -q0 2>&1 | grep -iE "error|warning" || true )
 [ -d src ] && hbmk2 hbimgui.hbp -q0 2>&1 | grep -iE "error|warning" || true
 [ $# -gt 0 ] && { sh samples/build.sh "$@" || true; }
 exit 0
